@@ -27,7 +27,7 @@ pipeline {
             steps {
                 dir("${PROJECT_DIR}") {
                     withSonarQubeEnv('SonarQube') {
-                        sh "mvn clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=${SONAR_KEY} -DskipTests"
+                        sh "mvn clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=${SONAR_KEY}"
                     }
                 }
             }
