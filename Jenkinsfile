@@ -1,17 +1,23 @@
 pipeline {
     agent any
 
+    tools {
+        maven 'Maven'      // nom configuré dans Manage Jenkins → Tools (retire ce bloc si mvn est installé sur la VM)
+    }
+
     environment {
-        REGISTRY      = 'localhost:5000'          // ou docker.io/ton_user
-        IMAGE_NAME    = 'backend-app'
-        IMAGE_LOCAL   = "${IMAGE_NAME}:latest"
-        IMAGE_REMOTE  = "${REGISTRY}/${IMAGE_NAME}:latest"
-        NETWORK       = 'app-network'
-        DB_NAME       = 'backenddb'
-        DB_ROOT_PWD   = 'root'
+        APP_DIR      = 'backend/backend'              // dossier contenant pom.xml et Dockerfile
+        REGISTRY     = 'localhost:5000'               // ou docker.io/ton_user
+        IMAGE_NAME   = 'backend-app'
+        IMAGE_LOCAL  = "${IMAGE_NAME}:latest"
+        IMAGE_REMOTE = "${REGISTRY}/${IMAGE_NAME}:latest"
+        NETWORK      = 'app-network'
+        DB_NAME      = 'backenddb'
+        DB_ROOT_PWD  = 'root'
     }
 
     stages {
+
         stage('Checkout') {
             steps {
                 git branch: 'main', url: 'https://github.com/ismail-talel/talel_Devops.git'
@@ -20,14 +26,41 @@ pipeline {
 
         stage('Build & Test Maven') {
             steps {
-                sh 'mvn clean package'
+                dir("${APP_DIR}") {
+                    sh 'mvn clean verify'
+                }
+            }
+            post {
+                always {
+                    junit allowEmptyResults: true, testResults: "${APP_DIR}/target/surefire-reports/*.xml"
+                }
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                dir("${APP_DIR}") {
+                    withSonarQubeEnv('SonarQube') {
+                        sh 'mvn sonar:sonar -Dsonar.projectKey=backend'
+                    }
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
             }
         }
 
         stage('Docker Build') {
             steps {
-                sh "docker build -t ${IMAGE_LOCAL} ."
-                sh "docker tag ${IMAGE_LOCAL} ${IMAGE_REMOTE}"
+                dir("${APP_DIR}") {
+                    sh "docker build -t ${IMAGE_LOCAL} ."
+                    sh "docker tag ${IMAGE_LOCAL} ${IMAGE_REMOTE}"
+                }
             }
         }
 
@@ -88,6 +121,9 @@ pipeline {
 
     post {
         success { echo 'Pipeline CD terminé avec succès' }
-        failure { echo 'Échec du pipeline'; sh 'docker logs backend-app || true' }
+        failure {
+            echo 'Échec du pipeline'
+            sh 'docker logs backend-app || true'
+        }
     }
 }
