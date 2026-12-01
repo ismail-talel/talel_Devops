@@ -103,7 +103,7 @@ pipeline {
                     docker stop backend-app || true
                     docker rm backend-app || true
                     docker pull ${IMAGE_REMOTE}
-                    docker run -d --name backend-app --network ${NETWORK} -p 8080:8080 \
+                    docker run -d --name backend-app --network ${NETWORK} -p 8081:8080 \
                         -e SPRING_DATASOURCE_URL="jdbc:mysql://mysql:3306/${DB_NAME}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true" \
                         -e SPRING_DATASOURCE_USERNAME=root \
                         -e SPRING_DATASOURCE_PASSWORD=${DB_ROOT_PWD} \
@@ -115,7 +115,7 @@ pipeline {
         stage('Vérification') {
             steps {
                 sh '''
-                    sleep 20
+                    sleep 40
                     docker ps
                     docker logs backend-app
                 '''
