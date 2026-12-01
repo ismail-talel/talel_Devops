@@ -82,20 +82,39 @@ pipeline {
             }
         }
 
-        stage('Déploiement MySQL') {
-            steps {
-                sh '''
-                    docker network create ${NETWORK} || true
-                    docker rm -f mysql || true
-                    docker run -d --name mysql --network ${NETWORK} \
-                        -e MYSQL_ROOT_PASSWORD=${DB_ROOT_PWD} \
-                        -e MYSQL_DATABASE=${DB_NAME} \
-                        -p 3306:3306 mysql:8
-                    echo "Attente du démarrage de MySQL..."
-                    sleep 30
-                '''
-            }
-        }
+       stage('Déploiement MySQL') {
+    steps {
+        sh '''
+            docker network create ${NETWORK} || true
+
+            if [ "$(docker ps -q -f name=^mysql$)" ]; then
+                echo "MySQL tourne déjà, on le garde"
+            elif [ "$(docker ps -aq -f name=^mysql$)" ]; then
+                echo "MySQL existe mais est arrêté, on le redémarre"
+                docker start mysql
+                sleep 15
+            else
+                echo "Création du conteneur MySQL"
+                docker run -d --name mysql --network ${NETWORK} \
+                    -e MYSQL_ROOT_PASSWORD=${DB_ROOT_PWD} \
+                    -e MYSQL_DATABASE=${DB_NAME} \
+                    -v mysql-data:/var/lib/mysql \
+                    -p 3306:3306 mysql:8
+                echo "Attente du démarrage de MySQL..."
+                sleep 30
+            fi
+        '''
+    }
+}
+
+
+
+
+
+
+
+
+
 
         stage('Déploiement backend-app') {
             steps {
