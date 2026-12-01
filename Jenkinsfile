@@ -33,15 +33,23 @@ pipeline {
             }
         }
 
-        stage('SonarQube Analysis') {
-            steps {
-                dir("${APP_DIR}") {
-                    withSonarQubeEnv('SonarQube') {
-                        sh 'mvn sonar:sonar -Dsonar.projectKey=backend'
-                    }
-                }
+    stage('SonarQube Analysis') {
+    steps {
+        dir("${APP_DIR}") {
+            withSonarQubeEnv('SonarQube') {
+                sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=backend'
             }
         }
+    }
+} 
+
+
+
+
+
+
+
+
 
         stage('Quality Gate') {
             steps {
