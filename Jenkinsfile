@@ -1,10 +1,6 @@
 pipeline {
     agent any
 
-    tools {
-        maven 'Maven'      // nom configuré dans Manage Jenkins → Tools (retire ce bloc si mvn est installé sur la VM)
-    }
-
     environment {
         APP_DIR      = 'backend/backend'              // dossier contenant pom.xml et Dockerfile
         REGISTRY     = 'localhost:5000'               // ou docker.io/ton_user
