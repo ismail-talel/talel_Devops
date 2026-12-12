@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend-app
+  template:
+    metadata:
+      labels:
+        app: backend-app
+    spec:
+      containers:
+      - name: backend-app
+        # On utilise l'image locale. Minikube sera configuré pour la trouver.
+        image: backend-app:latest
+        imagePullPolicy: Never # <--- IMPORTANT : Empêche Kubernetes d'essayer de télécharger l'image
+        ports:
+        - containerPort: 8080
+        env:
+        - name: SPRING_DATASOURCE_URL
+          value: "jdbc:mysql://mysql-service:3306/backenddb?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true"
+        - name: SPRING_DATASOURCE_USERNAME
+          value: "root"
+        - name: SPRING_DATASOURCE_PASSWORD
+          value: "root"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-app-service
+spec:
+  selector:
+    app: backend-app
+  ports:
+    - port: 8081
+      targetPort: 8080
+  type: NodePort

@@ -136,6 +136,33 @@ pipeline {
             }
         }
 
+
+        stage('Déploiement Kubernetes') {
+            steps {
+                dir("${APP_DIR}") {
+                    // 1. Charger l'image Docker dans Minikube
+                    sh 'minikube image load ${IMAGE_LOCAL}'
+
+                    // 2. Appliquer les configurations
+                    sh 'kubectl apply -f k8s-mysql.yaml'
+                    sh 'kubectl apply -f k8s-deployment.yaml'
+
+                    // 3. Redémarrer pour forcer la prise en compte de la nouvelle image
+                    sh 'kubectl rollout restart deployment/backend-app'
+
+                    // 4. Attendre que le déploiement soit terminé
+                    sh 'kubectl rollout status deployment/backend-app --timeout=120s'
+                }
+            }
+        }
+
+
+
+
+
+
+
+
         stage('Vérification') {
             steps {
                 sh '''
