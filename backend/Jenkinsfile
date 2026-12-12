@@ -13,7 +13,7 @@ pipeline {
     }
 
     environment {
-        APP_DIR      = '.'                      // dossier contenant pom.xml et Dockerfile
+        APP_DIR      = 'backend'                      // dossier contenant pom.xml et Dockerfile
         REGISTRY     = 'localhost:5000'               // ou docker.io/ton_user
         IMAGE_NAME   = 'backend-app'
         IMAGE_LOCAL  = "${IMAGE_NAME}:latest"
@@ -36,7 +36,7 @@ pipeline {
         stage('Unit Tests') {
             steps {
                 dir("${APP_DIR}") {
-                    sh "mvn clean test -Dtest='!BackendApplicationTests' -Dsurefire.failIfNoSpecifiedTests=false"
+                   sh 'mvn clean test -Dtest=!BackendApplicationTests -Dsurefire.failIfNoSpecifiedTests=false'
                 }
             }
             post {
